@@ -1,0 +1,10 @@
+Hello World! This is a sample text file for compression testing.
+Hello World! The genetic algorithm will find optimal compression patterns.
+Hello World! Information theory guides our optimization process.
+Compression works by finding redundancy in data patterns.
+The genetic algorithm evolves better solutions over generations.
+Hello World! Each iteration improves the compression dictionary.
+Pattern recognition is fundamental to data compression algorithms.
+Hello World! Shannon entropy measures information content.
+Genetic algorithms use selection, crossover, and mutation operators.
+Hello World! This demonstrates entropy-aware compression techniques.

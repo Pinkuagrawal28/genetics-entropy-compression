@@ -1,0 +1,20 @@
+{
+  "name": "entropy-genetic-compression",
+  "version": "1.0.0",
+  "description": "Entropy-aware genetic algorithm based compression system",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "compress": "node src/cli.js compress",
+    "decompress": "node src/cli.js decompress",
+    "web": "node src/web-server.js",
+    "test": "node src/test.js"
+  },
+  "keywords": ["compression", "genetic-algorithm", "entropy", "information-theory"],
+  "author": "Entropy Compression Project",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "commander": "^11.0.0"
+  }
+}

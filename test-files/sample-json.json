@@ -1,0 +1,50 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Alice Johnson",
+      "email": "alice.johnson@example.com",
+      "role": "admin",
+      "active": true,
+      "department": "Engineering"
+    },
+    {
+      "id": 2,
+      "name": "Bob Smith",
+      "email": "bob.smith@example.com", 
+      "role": "user",
+      "active": true,
+      "department": "Marketing"
+    },
+    {
+      "id": 3,
+      "name": "Carol Davis",
+      "email": "carol.davis@example.com",
+      "role": "user", 
+      "active": false,
+      "department": "Sales"
+    },
+    {
+      "id": 4,
+      "name": "David Wilson",
+      "email": "david.wilson@example.com",
+      "role": "admin",
+      "active": true,
+      "department": "Engineering"
+    },
+    {
+      "id": 5,
+      "name": "Eve Brown",
+      "email": "eve.brown@example.com",
+      "role": "user",
+      "active": true,
+      "department": "Marketing"
+    }
+  ],
+  "settings": {
+    "theme": "dark",
+    "notifications": true,
+    "language": "en",
+    "timezone": "UTC"
+  }
+}

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entropy-Genetic Compression</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light: #f8fafc;
+            --dark: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--light), #e2e8f0);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .header p {
+            color: var(--secondary);
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .card h3::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: var(--primary);
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sample-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .btn-sample {
+            padding: 8px 16px;
+            background: var(--light);
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .btn-sample:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .results-section {
+            grid-column: 1 / -1;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .analysis-details {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .patterns-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .patterns-table th,
+        .patterns-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .patterns-table th {
+            background: var(--light);
+            font-weight: 600;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transition: width 0.3s ease;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .chart-container {
+            margin-top: 20px;
+            height: 300px;
+            position: relative;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: var(--danger);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid #fecaca;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .btn-group {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧬 Entropy-Genetic Compression</h1>
+            <p>Advanced compression using genetic algorithms and information theory</p>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <h3>Input Data</h3>
+                
+                <div class="form-group">
+                    <label>Sample Data:</label>
+                    <div class="sample-buttons" id="sampleButtons">
+                        <!-- Sample buttons will be loaded here -->
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="inputText">Enter or paste your data:</label>
+                    <textarea id="inputText" class="form-control" 
+                              placeholder="Enter text to compress and analyze..."></textarea>
+                </div>
+
+                <div class="btn-group">
+                    <button id="analyzeBtn" class="btn btn-secondary">
+                        📊 Analyze Data
+                    </button>
+                    <button id="compressBtn" class="btn btn-primary">
+                        🗜️ Compress
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Algorithm Settings</h3>
+                
+                <div class="form-group">
+                    <label for="generations">Generations:</label>
+                    <input type="number" id="generations" class="form-control" 
+                           value="30" min="10" max="200">
+                </div>
+
+                <div class="form-group">
+                    <label for="populationSize">Population Size:</label>
+                    <input type="number" id="populationSize" class="form-control" 
+                           value="20" min="10" max="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="mutationRate">Mutation Rate:</label>
+                    <input type="number" id="mutationRate" class="form-control" 
+                           value="0.02" min="0.001" max="0.1" step="0.001">
+                </div>
+
+                <div class="loading" id="loadingIndicator">
+                    <div class="spinner"></div>
+                    <p>Processing with genetic algorithm...</p>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <p id="progressText">Initializing...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card results-section" id="resultsSection" style="display: none;">
+            <h3>Results</h3>
+            
+            <div class="results-grid" id="resultsGrid">
+                <!-- Results will be displayed here -->
+            </div>
+
+            <div class="analysis-details" id="analysisDetails">
+                <!-- Detailed analysis will be shown here -->
+            </div>
+
+            <div class="chart-container" id="chartContainer">
+                <!-- Evolution chart will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentAnalysis = null;
+        let currentCompression = null;
+
+        // DOM elements
+        const inputText = document.getElementById('inputText');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const compressBtn = document.getElementById('compressBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsGrid = document.getElementById('resultsGrid');
+        const analysisDetails = document.getElementById('analysisDetails');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSampleButtons();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            analyzeBtn.addEventListener('click', analyzeData);
+            compressBtn.addEventListener('click', compressData);
+        }
+
+        async function loadSampleButtons() {
+            try {
+                const response = await fetch('/api/samples');
+                const data = await response.json();
+                
+                const sampleButtons = document.getElementById('sampleButtons');
+                sampleButtons.innerHTML = '';
+
+                data.samples.forEach(sample => {
+                    const button = document.createElement('button');
+                    button.className = 'btn-sample';
+                    button.textContent = sample.name;
+                    button.title = sample.description;
+                    button.addEventListener('click', () => {
+                        inputText.value = sample.content;
+                    });
+                    sampleButtons.appendChild(button);
+                });
+            } catch (error) {
+                console.error('Error loading samples:', error);
+            }
+        }
+
+        async function analyzeData() {
+            const text = inputText.value.trim();
+            if (!text) {
+                alert('Please enter some data to analyze');
+                return;
+            }
+
+            try {
+                analyzeBtn.disabled = true;
+                analyzeBtn.textContent = '📊 Analyzing...';
+
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    currentAnalysis = data.analysis;
+                    displayAnalysisResults(data.analysis);
+                } else {
+                    showError(data.error);
+                }
+            } catch (error) {
+                showError('Analysis failed: ' + error.message);
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = '📊 Analyze Data';
+            }
+        }
+
+        async function compressData() {
+            const text = inputText.value.trim();
+            if (!text) {
+                alert('Please enter some data to compress');
+                return;
+            }
+
+            try {
+                compressBtn.disabled = true;
+                loadingIndicator.classList.add('show');
+                
+                const options = {
+                    generations: parseInt(document.getElementById('generations').value),
+                    populationSize: parseInt(document.getElementById('populationSize').value),
+                    mutationRate: parseFloat(document.getElementById('mutationRate').value)
+                };
+
+                const response = await fetch('/api/compress', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, options })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    currentCompression = data.result;
+                    displayCompressionResults(data.result);
+                } else {
+                    showError(data.error);
+                }
+            } catch (error) {
+                showError('Compression failed: ' + error.message);
+            } finally {
+                compressBtn.disabled = false;
+                loadingIndicator.classList.remove('show');
+            }
+        }
+
+        function displayAnalysisResults(analysis) {
+            resultsSection.style.display = 'block';
+            
+            resultsGrid.innerHTML = `
+                <div class="metric-card">
+                    <div class="metric-value">${analysis.size}</div>
+                    <div class="metric-label">Bytes</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">${analysis.entropy.toFixed(2)}</div>
+                    <div class="metric-label">Shannon Entropy</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">${analysis.maxCompressionRatio.toFixed(2)}x</div>
+                    <div class="metric-label">Max Compression Ratio</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">${analysis.compressionPotential}</div>
+                    <div class="metric-label">Compression Potential</div>
+                </div>
+            `;
+
+            analysisDetails.innerHTML = `
+                <h4>Detailed Analysis</h4>
+                <p><strong>Conditional Entropy:</strong> ${analysis.conditionalEntropy.toFixed(3)} bits/byte</p>
+                <p><strong>Theoretical Minimum Size:</strong> ${Math.floor(analysis.theoreticalMinSize / 8)} bytes</p>
+                <p><strong>Unique Patterns Found:</strong> ${analysis.totalUniquePatterns}</p>
+                
+                <h5 style="margin-top: 20px;">Top Information-Rich Patterns</h5>
+                <table class="patterns-table">
+                    <thead>
+                        <tr>
+                            <th>Pattern</th>
+                            <th>Count</th>
+                            <th>Information (bits)</th>
+                            <th>Potential Savings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${analysis.patternAnalysis.slice(0, 10).map(pattern => `
+                            <tr>
+                                <td><code>${pattern.pattern.substring(0, 20)}${pattern.pattern.length > 20 ? '...' : ''}</code></td>
+                                <td>${pattern.count}</td>
+                                <td>${pattern.information.toFixed(2)}</td>
+                                <td>${pattern.savings}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function displayCompressionResults(result) {
+            resultsSection.style.display = 'block';
+            
+            const spaceSavedPercent = (result.spaceSaved * 100).toFixed(1);
+            
+            resultsGrid.innerHTML = `
+                <div class="metric-card">
+                    <div class="metric-value">${result.originalSize}</div>
+                    <div class="metric-label">Original Size (bytes)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">${result.compressedSize}</div>
+                    <div class="metric-label">Compressed Size (bytes)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">${result.compressionRatio.toFixed(2)}x</div>
+                    <div class="metric-label">Compression Ratio</div>
+                </div>
+                <div class="metric-card" style="background: linear-gradient(135deg, var(--success), #059669);">
+                    <div class="metric-value">${spaceSavedPercent}%</div>
+                    <div class="metric-label">Space Saved</div>
+                </div>
+            `;
+
+            analysisDetails.innerHTML = `
+                <h4>Compression Details</h4>
+                <p><strong>Algorithm:</strong> ${result.metadata.algorithm}</p>
+                <p><strong>Dictionary Size:</strong> ${result.metadata.dictionarySize} entries</p>
+                <p><strong>Original Entropy:</strong> ${result.metadata.originalEntropy.toFixed(3)} bits/byte</p>
+                <p><strong>Compression Time:</strong> ${result.progress.length} generations</p>
+                
+                <h5 style="margin-top: 20px;">Evolution Progress</h5>
+                <div style="background: white; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                    ${createEvolutionChart(result.progress)}
+                </div>
+            `;
+        }
+
+        function createEvolutionChart(progress) {
+            if (!progress || progress.length === 0) return '<p>No evolution data available</p>';
+            
+            const maxFitness = Math.max(...progress.map(p => p.fitness));
+            const minFitness = Math.min(...progress.map(p => p.fitness));
+            const range = maxFitness - minFitness || 1;
+            
+            let chartHTML = '<div style="display: flex; align-items: end; height: 200px; gap: 2px;">';
+            
+            progress.forEach((point, index) => {
+                const height = ((point.fitness - minFitness) / range) * 180 + 10;
+                chartHTML += `
+                    <div style="
+                        background: linear-gradient(to top, var(--primary), var(--success));
+                        width: ${Math.max(300 / progress.length - 1, 2)}px;
+                        height: ${height}px;
+                        border-radius: 2px;
+                        opacity: 0.8;
+                        title: 'Gen ${point.generation}: Fitness ${point.fitness.toFixed(3)}, Ratio ${point.compressionRatio.toFixed(3)}'
+                    "></div>
+                `;
+            });
+            
+            chartHTML += '</div>';
+            chartHTML += `<p style="text-align: center; margin-top: 10px; font-size: 0.9rem; color: var(--secondary);">
+                Fitness Evolution (${progress.length} generations)
+            </p>`;
+            
+            return chartHTML;
+        }
+
+        function showError(message) {
+            resultsSection.style.display = 'block';
+            resultsGrid.innerHTML = `<div class="error">Error: ${message}</div>`;
+            analysisDetails.innerHTML = '';
+        }
+    </script>
+</body>
+</html>
